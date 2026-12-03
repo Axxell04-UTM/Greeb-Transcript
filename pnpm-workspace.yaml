@@ -8,6 +8,6 @@ nodeLinker: hoisted
 
 allowBuilds:
   "@firebase/util": true
-  postinstall-postinstall: true
+  postinstall-postinstall: set this to true or false
   protobufjs: true
   unrs-resolver: true
