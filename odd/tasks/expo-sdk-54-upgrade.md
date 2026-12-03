@@ -170,12 +170,12 @@ string) to the callback — no object wrapper.
 | T5 | Migrate the 2 `expo-file-system/next` imports to the root import | S4 | **done** — 4 `text()` → `textSync()` too |
 | T6 | Regenerate `android/` via `expo prebuild` and diff against the tracked project | S1 | **done** — 4 content changes, all expected |
 | T7 | `newArchEnabled: true` + bump `react-native-vosk` to 2.2.0 | S2 | **done** |
-| T8 | `gradlew assembleDebug` — codegen + native compile of Vosk 2.2.0 | S1, S2 | pending |
+| T8 | `gradlew assembleDebug` — codegen + native compile of Vosk 2.2.0 | S1, S2 | **done** — `BUILD SUCCESSFUL` in 14m35s (`arm64-v8a`, 720 tasks) |
 | T9 | `npx tsc --noEmit` and `npx expo lint` | S1, S5 | **done** — 0 errors, 10 pre-existing warnings |
 | T10 | `npx expo-doctor` | S1 | **done** — 17/18, 1 pre-existing CNG warning |
-| T11 | Delete `patches/` and the patch-package devDeps once 2.2.0 is proven | S2 | pending |
+| T11 | Delete `patches/` and the patch-package devDeps once 2.2.0 is proven | S2 | **done** — patch removed, 34 packages pruned |
 | T12 | Device smoke test: Vosk engine + expo-speech-recognition engine + history read/write | S3, S4 | pending — `processRes` fixed first (F8) |
-| T13 | Record results in this file and commit | — | pending |
+| T13 | Record results in this file and commit | — | **done** |
 
 ---
 
@@ -351,3 +351,37 @@ vosk 2.2.0, typescript 5.9.3), so it was restored over the deleted lock instead 
 re-resolving from scratch — re-resolution could drift patch versions mid-upgrade.
 
 Next: `pnpm install` (hoisted), then re-run T8.
+
+**L18 — 2026-12-03.** The uncommitted SDK 54 tree was banked before attempting the long
+native build. `spike/expo-sdk-54` (cut from `master`) was renamed to
+`chore/upgrade-expo-sdk-58` and the diff split into 4 work-unit commits:
+
+| Commit | Scope |
+|---|---|
+| `chore(deps)` | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` |
+| `chore(config)` | `app.json`, `android/` |
+| `refactor(sdk-54)` | `services/`, `UI/` |
+| `chore` | this log |
+
+Then rebased onto `develop` (`ff0c71c`) so the `fix(fonts)` commit (`dfae5fe`, `app/_layout.tsx`)
+is not lost. One conflict, in `.gitignore`: `develop` had already added `.atl/` and `.env`, so the
+local edit was redundant and the `develop` version was taken instead of duplicating it.
+`tsc --noEmit` re-run after the rebase: 0 errors.
+
+**L19 — 2026-12-03.** T8 closed. `gradlew.bat assembleDebug`:
+`BUILD SUCCESSFUL in 14m 35s`, 720 tasks (283 executed, 437 up-to-date), arm64-v8a only.
+
+- The first attempt (all 4 ABIs) was killed by a 60-minute tool timeout while
+  `app:buildCMakeDebug[x86]` was running — a timeout, not a build failure.
+- Relaunched as `-PreactNativeArchitectures=arm64-v8a` to reuse the completed work; it finished
+  in 14m35s. `react-native-vosk` generated its codegen artifacts, compiled Kotlin/Java, and
+  produced its AAR (`:react-native-vosk:assembleDebug`); `:app:assembleDebug` emitted
+  `android/app/build/outputs/apk/debug/app-debug.apk` (131.5 MB).
+- `newArchEnabled=true` is therefore proven with Reanimated 4 + worklets + Vosk 2.2.0.
+  `build/` stays ignored by `android/.gitignore`.
+
+**L20 — 2026-12-03.** T11 closed now that 2.2.0 is proven by a real native build.
+Deleted `patches/react-native-vosk+2.1.7.patch` and dropped `patch-package` +
+`postinstall-postinstall` from devDependencies and from `allowBuilds` in
+`pnpm-workspace.yaml`. `pnpm install` pruned 34 packages; `expo-doctor` still 17/18 with only
+the pre-existing non-CNG warning.
