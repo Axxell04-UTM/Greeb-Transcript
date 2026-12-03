@@ -174,7 +174,7 @@ string) to the callback — no object wrapper.
 | T9 | `npx tsc --noEmit` and `npx expo lint` | S1, S5 | **done** — 0 errors, 10 pre-existing warnings |
 | T10 | `npx expo-doctor` | S1 | **done** — 17/18, 1 pre-existing CNG warning |
 | T11 | Delete `patches/` and the patch-package devDeps once 2.2.0 is proven | S2 | **done** — patch removed, 34 packages pruned |
-| T12 | Device smoke test: Vosk engine + expo-speech-recognition engine + history read/write | S3, S4 | **partial** — Vosk + history OK; expo engine untested |
+| T12 | Device smoke test: Vosk engine + expo-speech-recognition engine + history read/write | S3, S4 | **done** — both engines transcribed real Spanish; history persists across restart |
 | T13 | Record results in this file and commit | — | **done** |
 
 ---
@@ -420,3 +420,27 @@ One defect found and fixed:
 
 Still pending in T12: the `expo-speech-recognition` engine has not been exercised. The logs
 contain no `Start Expo Recognition...` line, so `usedModel` was never switched to `"expo"`.
+
+**L22 — 2026-12-03.** T12 closed. Switched `usedModel` to `"expo"` on the same device and read
+the persisted chat log back with `run-as` (Expo's listeners do not log the transcript, so the
+file is the only honest evidence):
+
+```
+1796316021972.json  (Vosk session, from L21)
+  "hola probando un dos hola hola"
+  "si síntomas suelen"
+1796316851325.json  (mixed session)
+  "hola hola probando un dos hola hola"       Vosk
+  "cambio y fuera"                            Vosk
+  "el modelo de reconocimiento de voz de Expo" expo-speech-recognition
+  "Prueba completada con éxito"                expo-speech-recognition
+```
+
+So both engines transcribe real Spanish on SDK 54, both write through the same
+`ChatLogHistoryService`, and the older log is still intact and readable after an app restart —
+which covers the read path, not just the write path. The first file also predates the L21 fix
+and still contains both of its messages, so the race never corrupted data.
+
+Two asymmetries worth knowing, neither a regression: `expoRecord()` auto-restarts from its
+`end` listener to emulate continuous listening (4 starts for 2 final results), and only Vosk
+feeds `onPartialResult`. The UI does not consume partials today, so nothing breaks.
