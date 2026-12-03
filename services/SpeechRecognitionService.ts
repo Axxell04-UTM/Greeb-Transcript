@@ -146,8 +146,18 @@ export default class SpeechRecognitionService {
   }
 
   processRes(res: string) {
-    const formatedRes: { text: string } = JSON.parse(res);
-    return formatedRes.text;
+    // react-native-vosk@2.2.0 emite el texto ya parseado (p.ej. "hola").
+    // El 2.1.7 con el patch emitía el JSON crudo de la hipótesis ({"text":"hola"}).
+    // Aceptamos ambas formas para no depender del payload del patch.
+    if (res.trimStart().startsWith("{")) {
+      try {
+        const parsed: { text?: string } = JSON.parse(res);
+        if (typeof parsed.text === "string") return parsed.text;
+      } catch {
+        // no es JSON: lo tratamos como texto plano
+      }
+    }
+    return res;
   }
 
   async requestPermiss() {

@@ -3,7 +3,7 @@ import {
   ChatLogs,
   ChatLogType,
 } from "@/interface/result_message";
-import { Directory, File, Paths } from "expo-file-system/next";
+import { Directory, File, Paths } from "expo-file-system";
 
 export default class ChatLogHistoryService {
   private static instance: ChatLogHistoryService;
@@ -55,7 +55,7 @@ export default class ChatLogHistoryService {
       let chatLogs: ChatLogs = [];
       let chatLogHistory: ChatLogHistory | undefined;
       if (file.exists) {
-        const chatLogHistoryTxt = file.text();
+        const chatLogHistoryTxt = file.textSync();
         chatLogHistory = JSON.parse(chatLogHistoryTxt);
         if (!this.isChatLogHistory(chatLogHistory)) {
           console.error("Chat Log History en formato incorrecto");
@@ -90,7 +90,7 @@ export default class ChatLogHistoryService {
       const file = new File(Paths.join(this.pathToSave, `${createdAt}.json`));
       let chatLogHistory: ChatLogHistory | undefined;
       if (file.exists) {
-        const chatLogHistoryTxt = file.text();
+        const chatLogHistoryTxt = file.textSync();
         chatLogHistory = JSON.parse(chatLogHistoryTxt);
         if (!this.isChatLogHistory(chatLogHistory)) {
           console.error("Chat Log History en formato incorrecto");
@@ -112,7 +112,7 @@ export default class ChatLogHistoryService {
         content.forEach((item) => {
           if (item.name.includes(".json")) {
             const file = item as File;
-            const clh: ChatLogHistory = JSON.parse(file.text());
+            const clh: ChatLogHistory = JSON.parse(file.textSync());
             if (this.isChatLogHistory(clh)) list.push(clh);
           }
         });
