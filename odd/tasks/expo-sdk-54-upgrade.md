@@ -174,7 +174,7 @@ string) to the callback — no object wrapper.
 | T9 | `npx tsc --noEmit` and `npx expo lint` | S1, S5 | **done** — 0 errors, 10 pre-existing warnings |
 | T10 | `npx expo-doctor` | S1 | **done** — 17/18, 1 pre-existing CNG warning |
 | T11 | Delete `patches/` and the patch-package devDeps once 2.2.0 is proven | S2 | **done** — patch removed, 34 packages pruned |
-| T12 | Device smoke test: Vosk engine + expo-speech-recognition engine + history read/write | S3, S4 | pending — `processRes` fixed first (F8) |
+| T12 | Device smoke test: Vosk engine + expo-speech-recognition engine + history read/write | S3, S4 | **partial** — Vosk + history OK; expo engine untested |
 | T13 | Record results in this file and commit | — | **done** |
 
 ---
@@ -384,4 +384,39 @@ local edit was redundant and the `develop` version was taken instead of duplicat
 Deleted `patches/react-native-vosk+2.1.7.patch` and dropped `patch-package` +
 `postinstall-postinstall` from devDependencies and from `allowBuilds` in
 `pnpm-workspace.yaml`. `pnpm install` pruned 34 packages; `expo-doctor` still 17/18 with only
-the pre-existing non-CNG warning.
+the pre-existing non-CNG warning. Tag `checkpoint-sdk-54` created at this point.
+
+**L21 — 2026-12-03.** T12 smoke test, first pass, on device `R9TMA0AXLDJ` with the
+`arm64-v8a` debug build (`newArchEnabled=true`, Metro bundle 3681 modules).
+
+Verified working:
+
+- **Vosk engine (S3):** mic on → `Start Vosk recognition...` → `onResult` emitted
+  `hola probando un dos hola hola` and `si síntomas suelen`. The payload is now plain text,
+  which confirms the `processRes()` fix from F8 is right for 2.2.0 and no longer relies on the
+  patch's raw-JSON shape.
+- **History read/write (S4):** each result appended a `package` entry to the in-memory log and
+  a new session file appeared (`1796316021972.json`), with the message array growing across
+  results. `textSync()` and the root `expo-file-system` import both work on SDK 54.
+
+One defect found and fixed:
+
+- First launch threw
+  `java.io.FileNotFoundException: .../files/models/vosk-model-small-es-0.42/graph/HCLr.fst`.
+  Not a broken model: the repo asset is complete and every file on the device matches byte
+  size exactly. Cause is a double load. `SpeechRecognitionService` is a singleton whose
+  constructor calls `voskModelLoad()`, and the `useEffect` in `app/index.tsx` calls
+  `service.init()`, which calls `voskModelLoad()` again because `voskModelReady` is still
+  `false` while the first load is in flight. Two concurrent `StorageService.unpack()` calls
+  copied the ~34 MB tree into the same directory and one of them lost a file mid-copy.
+  The surviving copy is complete, which is why recognition worked anyway.
+  Fix: `voskModelLoad()` now stores and shares the in-flight promise, and
+  `voskModelUnload()` clears it so a failed copy can still be retried.
+- Verified by deleting `files/models` on the device and relaunching: the model was re-copied
+  (fresh mtime) and no `FileNotFoundException` appeared. Confirmed separately that the copy is
+  skipped on later launches — the model directory mtime does not change on a normal restart —
+  so the race only exists on a first install and could not have been caught by re-running the
+  app without wiping the cache.
+
+Still pending in T12: the `expo-speech-recognition` engine has not been exercised. The logs
+contain no `Start Expo Recognition...` line, so `usedModel` was never switched to `"expo"`.

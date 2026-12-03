@@ -27,6 +27,8 @@ export default class SpeechRecognitionService {
   result = "";
   partialResult = "";
 
+  private voskLoadPromise: Promise<void> | null = null;
+
   constructor() {
     this.voskModelLoad();
   }
@@ -114,14 +116,29 @@ export default class SpeechRecognitionService {
   }
 
   private voskModelLoad() {
-    vosk
+    // El constructor y el useEffect de init() corren en el mismo montaje, así que
+    // dos llamadas concurrentes hacían que StorageService copiara el modelo (~50 MB)
+    // dos veces al mismo directorio y una de las dos fallaba con FileNotFoundException.
+    // Compartimos la promesa en vuelo para que solo haya una copia.
+    if (this.voskLoadPromise) return this.voskLoadPromise;
+
+    this.voskLoadPromise = vosk
       .loadModel("vosk-model-small-es-0.42")
-      .then(() => (this.voskModelReady = true))
-      .catch((e) => console.error(e));
+      .then(() => {
+        this.voskModelReady = true;
+      })
+      .catch((e) => {
+        console.error(e);
+        // Dejar reintentar: si la copia falló, el modelo no quedó cargado.
+        this.voskLoadPromise = null;
+      });
+
+    return this.voskLoadPromise;
   }
 
   private voskModelUnload() {
     vosk.unload();
+    this.voskLoadPromise = null;
     this.voskModelReady = false;
     this.voskModelRecognizing = false;
   }
