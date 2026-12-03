@@ -7,7 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "greebtranscript",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": false,
+    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
@@ -16,7 +16,7 @@
       }
     },
     "android": {
-      "newArchEnabled": false,
+      "newArchEnabled": true,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
@@ -53,7 +53,6 @@
           "isAccessMediaLocationEnabled": true
         }
       ],
-      "expo-sqlite",
       "expo-asset",
       [
         "react-native-vosk",
