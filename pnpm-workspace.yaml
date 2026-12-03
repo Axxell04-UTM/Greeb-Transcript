@@ -1,6 +1,11 @@
 packages:
   - "."
 
+# pnpm 10/11 lee esta opción desde pnpm-workspace.yaml, no desde .npmrc.
+# Usamos hoisted para evitar symlinks a .pnpm y las rutas largas que rompen
+# el build nativo de CMake/Ninja en Windows (>250 chars).
+nodeLinker: hoisted
+
 allowBuilds:
   "@firebase/util": true
   postinstall-postinstall: true
