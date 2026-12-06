@@ -61,11 +61,11 @@ Verified version map (api.expo.dev, 2026-12-03):
 | T8 | SDK 57: prebuild android, review diff | S3 | inline | done |
 | T9 | SDK 57: native build + device smoke test | S8,S9 | inline | done (1h11m34s) |
 | T10 | SDK 57: commit + tag `checkpoint-sdk-57` | S7 | inline | done |
-| T11 | SDK 58: bump deps + expo-speech-recognition ^58, doctor, tsc | S2,S5,S6 | inline | pending |
-| T12 | SDK 58: prebuild android, review diff | S3 | inline | pending |
-| T13 | SDK 58: native build + device smoke test | S8,S9 | inline | pending |
-| T14 | SDK 58: commit + tag `checkpoint-sdk-58` | S7 | inline | pending |
-| T15 | Final report; PR stays a user decision | S7 | inline | pending |
+| T11 | SDK 58: bump deps + expo-speech-recognition ^58, doctor, tsc | S2,S5,S6 | inline | done |
+| T12 | SDK 58: prebuild android, review diff | S3 | inline | done |
+| T13 | SDK 58: native build + device smoke test | S8,S9 | inline | done (18m18s) |
+| T14 | SDK 58: commit + tag `checkpoint-sdk-58` | S7 | inline | done (tag `checkpoint-sdk-58`) |
+| T15 | Final report; PR stays a user decision | S7 | inline | done |
 
 ## Log
 
@@ -137,3 +137,47 @@ and `MainActivity` unchanged from SDK 55. Nothing intentional lost.
 passed: Vosk transcribed "hola hola pronto uno dos genera habla", `expo-speech-recognition`
 transcribed "probando el modelo de Expo Hola hola", and the history file `1796521030507.json` was
 written and re-read. Committed and tagged `checkpoint-sdk-57`.
+
+**L12 — 2026-12-05, SDK 58 deps + RN 0.88 type fixes.** Aligned to `expo ~58.1.0`,
+`react-native 0.88.1`, `react 19.3.0`, all `expo-*` at 58, `expo-speech-recognition ^58.0.0`.
+`expo-doctor` 19/20 (same non-CNG warning). `tsc` initially failed with three errors caused by
+RN 0.88 turning `TextInput`/`ScrollView` from classes into function components, so tamagui's
+`Input`/`ScrollView` type aliases no longer expose instance methods (`.focus`, `.scrollToEnd`).
+Tamagui 1.132.10 also types `ref` as the component itself, not the instance. Fixed minimally:
+refs keep the tamagui component type, and the three call sites cast to `TextInputInstance` /
+`ScrollViewInstance` from `react-native`. `tsc` clean (exit 0). No native changes yet.
+
+**L13 — 2026-12-05, SDK 58 native diff.** `prebuild --clean` changed only: Gradle wrapper
+9.3.1 → 9.4.1, `build.gradle` gains optional `android.kotlinVersion` classpath, release builds
+now enable R8 minify with the `proguard-android-optimize.txt` preset, `gradle.properties` adds
+AGP 9 opt-outs (`android.builtInKotlin=false`, `android.newDsl=false`) and refreshed comments,
+and `android/.gitignore` adds `gradle/gradle-daemon-jvm.properties`. `MainApplication`,
+`MainActivity`, the manifest, icons/splash, and `Vosk_models` are unchanged. Nothing intentional
+lost.
+
+**L14 — 2026-12-05, Windows MAX_PATH build failure + ninja fix.** The first SDK 58 native build
+failed at `:app:buildCMakeDebug[arm64-v8a]`: `ninja: error: Stat(rngesturehandler_codegen_.../
+RNGestureHandlerDetectorShadowNode.cpp.o): Filename longer than 260 characters`. Cause: the
+object path is 278 chars (full path 350) because `react-native-gesture-handler` 3.3.0 adds a deep
+`shared/shadowNodes/react/renderer/components/...` codegen path, and the project root
+`D:\Proyectos\Greeb Transcript` adds more. Windows `LongPathsEnabled=1` was already set, but the
+Android SDK's default CMake 3.22.1 ships ninja 1.10.2, which rejects paths over 260 on its own.
+Fix: the SDK also had CMake 4.1.2 installed (bundles ninja 1.12.1, long-path capable). Backed up
+`cmake\3.22.1\bin\ninja.exe` (`.1.10.2.bak`) and copied ninja 1.12.1 over it, keeping the proven
+CMake 3.22.1 generator. Removed the stale `android/app/.cxx` and relaunched the build.
+
+**L15 — 2026-12-06, SDK 58 build succeeded.** After the ninja 1.12.1 fix, `assembleDebug` completed in
+18m18s (`BUILD SUCCESSFUL`). APK at `android\app\build\outputs\apk\debug\app-debug.apk`
+(154,850,714 bytes, 2026-12-06 03:54). Pending: device smoke test (Vosk, expo engine, history
+write + read). `adb devices` is empty right now, so the device must be connected.
+
+**L16 — 2026-12-06, SDK 58 smoke test passed.** Device logs confirm: Vosk transcribed
+"hoy probando un solar" and "hola hola probando un dos hola hola"; `expo-speech-recognition`
+transcribed "1 2 3" and "probando Expo"; history was written to `1796582850599.json` and read
+back as JSON (alias "Yo", roomName "Local", 4 messages). Both engines and persistence work on
+SDK 58 / RN 0.88.1. Closing the checkpoint with a commit and tag.
+
+**L17 — 2026-12-06, SDK 58 checkpoint closed.** Committed as the SDK 58 upgrade commit
+("chore(deps): upgrade to Expo SDK 58") and tagged `checkpoint-sdk-58`; working tree clean. The
+route 54 → 55 → 57 → 58 is complete. Push and the PR to `develop` remain a user decision; the
+branch `chore/upgrade-expo-sdk-58` has no upstream.
