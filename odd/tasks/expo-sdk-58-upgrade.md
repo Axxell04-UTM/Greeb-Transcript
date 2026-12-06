@@ -54,13 +54,13 @@ Verified version map (api.expo.dev, 2026-12-03):
 | T1 | SDK 55: bump deps, fix app.json schema, bump expo-speech-recognition to ^3.1.3 | S1,S4,S5,S10 | inline | done |
 | T2 | SDK 55: expo-doctor + tsc clean | S6 | inline | done |
 | T3 | SDK 55: prebuild android `--clean`, review native diff | S3 | inline | done |
-| T4 | SDK 55: native build arm64-v8a | S8 | inline | in-progress (attempt 2) |
-| T5 | SDK 55: device smoke test (Vosk, expo engine, history) | S9 | inline | pending |
-| T6 | SDK 55: commit + tag `checkpoint-sdk-55` | S7 | inline | pending |
-| T7 | SDK 57: bump deps + expo-speech-recognition ^57, doctor, tsc | S1,S5,S6 | inline | pending |
-| T8 | SDK 57: prebuild android, review diff | S3 | inline | pending |
-| T9 | SDK 57: native build + device smoke test | S8,S9 | inline | pending |
-| T10 | SDK 57: commit + tag `checkpoint-sdk-57` | S7 | inline | pending |
+| T4 | SDK 55: native build arm64-v8a | S8 | inline | done (20m49s) |
+| T5 | SDK 55: device smoke test (Vosk, expo engine, history) | S9 | inline | done |
+| T6 | SDK 55: commit + tag `checkpoint-sdk-55` | S7 | inline | done (`ac2b172`) |
+| T7 | SDK 57: bump deps + expo-speech-recognition ^57, doctor, tsc | S1,S5,S6 | inline | done |
+| T8 | SDK 57: prebuild android, review diff | S3 | inline | done |
+| T9 | SDK 57: native build + device smoke test | S8,S9 | inline | done (1h11m34s) |
+| T10 | SDK 57: commit + tag `checkpoint-sdk-57` | S7 | inline | done |
 | T11 | SDK 58: bump deps + expo-speech-recognition ^58, doctor, tsc | S2,S5,S6 | inline | pending |
 | T12 | SDK 58: prebuild android, review diff | S3 | inline | pending |
 | T13 | SDK 58: native build + device smoke test | S8,S9 | inline | pending |
@@ -105,3 +105,35 @@ registration, transparent bars, `namespace`/`applicationId`. The regenerated dif
 SDK 55 migration: `MainApplication.kt` → `ExpoReactHostFactory`, Gradle wrapper 8.13 → 9.0.0,
 root `build.gradle` drops the obsolete `reactNativeAndroidDir` maven block, `app/build.gradle`
 uses `hermes-compiler` + `enableMinifyInReleaseBuilds`, and a new `debugOptimized` variant.
+
+**L7 — 2026-12-05, SDK 55 checkpoint closed.** Build succeeded in 20m49s. Device smoke test
+passed: Vosk transcribed "hola hola" and "uno dos tres cuatro cinco", `expo-speech-recognition`
+transcribed, and history was written and re-read (`1796450612394.json`). Committed as `ac2b172`
+and tagged `checkpoint-sdk-55`. Note: a stray `new)` file appeared in the repo root from a broken
+`echo ... -> ...` redirect in a temp `.bat`; deleted before committing.
+
+**L8 — 2026-12-05, pnpm rename bug on Windows.** `npx expo install expo@^57.0.0` failed twice with
+`ERR_PNPM_ENOENT` on `node_modules/expo-constants_tmp_<pid>_3`, leaving `node_modules/expo` deleted
+and the lockfile half-written. Root cause: pnpm 11.18.0 with `nodeLinker: hoisted` renames an
+existing package directory and a Windows file lock makes the rename/scandir fail. Fix: set
+`package.json` `expo` to `~57.0.0`, delete `node_modules`, and run a clean
+`pnpm install --no-frozen-lockfile` (no old dir to rename). Server restarts cancelled the install
+twice mid-run; pnpm is idempotent, so re-running resumed it.
+
+**L9 — 2026-12-05, SDK 57 deps.** `expo install --fix` aligned 35 packages: `expo ~57.0.34`,
+`react-native 0.86.3`, `react 19.2.3`, all `expo-*` at 57, `react-native-reanimated 4.5.1`,
+`react-native-worklets 0.10.1`, `typescript ~6.0.3`. It also added the `expo-status-bar` config
+plugin. `expo-speech-recognition` has no `sdk-57` npm dist-tag, but its v57.0.0 release notes say
+"Official support for Expo SDK 57 (React Native 0.86). Install `expo-speech-recognition@^57.0.0`"
+— installed `^57.0.0` (resolved 57.0.0). `expo-doctor` 20/21 (same non-CNG warning), `tsc` clean.
+
+**L10 — 2026-12-05, SDK 57 native diff.** `prebuild --clean` changed only: Gradle wrapper
+9.0.0 → 9.3.1, `.gitignore` adds `app/src/main/java/inline/`, manifest adds
+`ENABLE_BSDIFF_PATCH_SUPPORT` and the `assetsPaths` configChange, `gradle.properties` adds
+`expo.inlineModules.watchedDirectories=[]`, and icon/splash assets regenerated. `MainApplication`
+and `MainActivity` unchanged from SDK 55. Nothing intentional lost.
+
+**L11 — 2026-12-05, SDK 57 checkpoint closed.** Build succeeded in 1h11m34s. Device smoke test
+passed: Vosk transcribed "hola hola pronto uno dos genera habla", `expo-speech-recognition`
+transcribed "probando el modelo de Expo Hola hola", and the history file `1796521030507.json` was
+written and re-read. Committed and tagged `checkpoint-sdk-57`.
