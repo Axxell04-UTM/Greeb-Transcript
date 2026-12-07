@@ -2,7 +2,7 @@
   "expo": {
     "name": "Greeb-Transcript",
     "slug": "Greeb-Transcript",
-    "version": "1.0.3",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "greebtranscript",
@@ -25,7 +25,8 @@
         "android.permission.ACCESS_MEDIA_LOCATION",
         "android.permission.RECORD_AUDIO"
       ],
-      "package": "com.draxlerbroyne.GreebTranscript"
+      "package": "com.draxlerbroyne.GreebTranscript",
+      "versionCode": 2
     },
     "web": {
       "bundler": "metro",

@@ -37,6 +37,10 @@ Checks: `npx expo-doctor@latest`, `npx tsc --noEmit`, `gradlew assembleDebug -Pr
   transcript, and history write + read after restart.
 - **S10** Repo conventions: `pnpm` 11.18.0, code comments in Spanish, no AI attribution in commits,
   commit messages via `git commit -F <file>` because the shell mangles quotes.
+- **S11** App version is `1.1.0` with Android `versionCode 2`, kept consistent across `app.json`
+  (`version` and `android.versionCode`), `package.json` (`version`), and the generated
+  `android/app/build.gradle` (`versionCode`/`versionName`). Requested 2026-12-07 after the branch
+  was already pushed.
 
 Verified version map (api.expo.dev, 2026-12-03):
 
@@ -66,6 +70,7 @@ Verified version map (api.expo.dev, 2026-12-03):
 | T13 | SDK 58: native build + device smoke test | S8,S9 | inline | done (18m18s) |
 | T14 | SDK 58: commit + tag `checkpoint-sdk-58` | S7 | inline | done (tag `checkpoint-sdk-58`) |
 | T15 | Final report; PR stays a user decision | S7 | inline | done |
+| T16 | Bump app version to 1.1.0 + Android versionCode 2 | S11 | inline | done |
 
 ## Log
 
@@ -181,3 +186,12 @@ SDK 58 / RN 0.88.1. Closing the checkpoint with a commit and tag.
 ("chore(deps): upgrade to Expo SDK 58") and tagged `checkpoint-sdk-58`; working tree clean. The
 route 54 → 55 → 57 → 58 is complete. Push and the PR to `develop` remain a user decision; the
 branch `chore/upgrade-expo-sdk-58` has no upstream.
+
+**L18 — 2026-12-07 (user, verbatim).** "Subí la rama pero olvide primero pedirte actualizar los
+números de la versión de mi app"
+
+**L19 — 2026-12-07, version bump.** User chose 1.1.0. Updated `app.json` (`version: 1.1.0`,
+added `android.versionCode: 2`), `package.json` (`version: 1.1.0`), and the generated
+`android/app/build.gradle` (`versionCode 2`, `versionName "1.1.0"`). The `versionCode` was still 1,
+so 2 is required for any new release. A rebuild is needed to bake the new version into an APK;
+push remains a user decision.
