@@ -2,12 +2,11 @@
   "expo": {
     "name": "Greeb-Transcript",
     "slug": "Greeb-Transcript",
-    "version": "1.0.3",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "greebtranscript",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": false,
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
@@ -16,19 +15,18 @@
       }
     },
     "android": {
-      "newArchEnabled": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
       "permissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.ACCESS_MEDIA_LOCATION",
         "android.permission.RECORD_AUDIO"
       ],
-      "package": "com.draxlerbroyne.GreebTranscript"
+      "package": "com.draxlerbroyne.GreebTranscript",
+      "versionCode": 2
     },
     "web": {
       "bundler": "metro",
@@ -53,7 +51,6 @@
           "isAccessMediaLocationEnabled": true
         }
       ],
-      "expo-sqlite",
       "expo-asset",
       [
         "react-native-vosk",
@@ -64,7 +61,11 @@
           "iOSMicrophonePermission": "Nous avons besoin d'accéder à votre microphone"
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-image",
+      "expo-sharing",
+      "expo-web-browser",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true

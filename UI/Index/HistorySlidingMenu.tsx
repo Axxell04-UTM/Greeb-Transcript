@@ -15,9 +15,9 @@ import {
   YStack,
 } from "tamagui";
 
-import { File, Paths } from "expo-file-system/next";
+import { File, Paths } from "expo-file-system";
 
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
 
 import * as Sharing from "expo-sharing";
 
@@ -101,7 +101,7 @@ export const HistorySlidingMenu = React.memo(
         "text/plain",
       );
 
-      await FileSystem.writeAsStringAsync(fileUri, fileTxt.text(), {
+      await FileSystem.writeAsStringAsync(fileUri, fileTxt.textSync(), {
         encoding: FileSystem.EncodingType.UTF8,
       });
       console.log(`${fileName} guardado en ${fileUri}`);

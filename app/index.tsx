@@ -32,6 +32,7 @@ import {
   Platform,
   ToastAndroid,
 } from "react-native";
+import type { ScrollViewInstance } from "react-native";
 
 import ChatLogHistoryService from "@/services/ChatLogHistoryService";
 import SpeechRecognitionService from "@/services/SpeechRecognitionService";
@@ -68,6 +69,7 @@ export default function Index() {
   // Keyboard
   const [keyboardVerticalOffset, setKeyboardVerticalOffset] = useState(0);
 
+  // Tamagui 1.x tipa el ref como el componente, no como su instancia (RN 0.88).
   const scrollViewRef = useRef<ScrollView>(null);
   // WebSocket
   const [roomName, setRoomName] = useState("");
@@ -296,7 +298,7 @@ export default function Index() {
   // AutoScroll
   useEffect(() => {
     if (scrollViewRef && autoScroll) {
-      scrollViewRef.current?.scrollToEnd({ animated: true });
+      (scrollViewRef.current as unknown as ScrollViewInstance | null)?.scrollToEnd({ animated: true });
     }
   }, [listMessageTranscript, autoScroll]);
 

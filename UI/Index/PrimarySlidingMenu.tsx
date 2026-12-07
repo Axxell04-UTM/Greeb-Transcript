@@ -12,6 +12,7 @@ import {
 import * as Clipboard from "expo-clipboard";
 import React, { useEffect, useRef, useState } from "react";
 import { Keyboard, ToastAndroid } from "react-native";
+import type { TextInputInstance } from "react-native";
 import {
   Button,
   Input,
@@ -77,6 +78,7 @@ export const PrimarySlidingMenu = React.memo(
 
     const [userIDQRIsVisible, setUserIDQRIsVisible] = useState(false);
 
+    // Tamagui 1.x tipa el ref como el componente; en runtime es la instancia de RN.
     const input2 = useRef<Input>(null);
     const input3 = useRef<Input>(null);
 
@@ -211,7 +213,7 @@ export const PrimarySlidingMenu = React.memo(
                       disabled={wsConnected}
                       onFocus={() => setSlidingMenuPosition(0)}
                       returnKeyType="next"
-                      onSubmitEditing={() => input2.current?.focus()}
+                      onSubmitEditing={() => (input2.current as unknown as TextInputInstance | null)?.focus()}
                       submitBehavior="submit"
                       style={{ fontFamily: "DMSans_400Regular" }}
                     />
@@ -229,7 +231,7 @@ export const PrimarySlidingMenu = React.memo(
                       disabled={wsConnected}
                       onFocus={() => setSlidingMenuPosition(0)}
                       returnKeyType="next"
-                      onSubmitEditing={() => input3.current?.focus()}
+                      onSubmitEditing={() => (input3.current as unknown as TextInputInstance | null)?.focus()}
                       submitBehavior="submit"
                       style={{ fontFamily: "DMSans_400Regular" }}
                     />
